@@ -14,7 +14,7 @@ jobs:
 
       - name: Extract Jalib project
         run: |
-          unzip -q Jalib_2.0_GitHub_Build.zip -d extracted
+          unzip -q Jalib_2.0_GitHub_Build-1.zip -d extracted
           test -f extracted/Tahmil/settings.gradle.kts
 
       - name: Set up JDK 17

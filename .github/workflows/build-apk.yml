@@ -12,9 +12,9 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Extract Jalib project
+      - name: Extract Jalib 2.1 project
         run: |
-          unzip -q Jalib_2.0_Source_Fixed.zip -d extracted
+          unzip -q Jalib_2.1_Source.zip -d extracted
           test -f extracted/Tahmil/settings.gradle.kts
 
       - name: Set up JDK 17
@@ -34,12 +34,12 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build installable debug APK
+      - name: Build Jalib 2.1 APK
         run: gradle --no-daemon -p extracted/Tahmil :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Jalib-2.0-APK
+          name: Jalib-2.1-APK
           path: extracted/Tahmil/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

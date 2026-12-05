@@ -14,7 +14,6 @@ class DownloaderImpl : Downloader() {
         val url = URL(request.url())
         val connection = url.openConnection() as HttpsURLConnection
         
-        // إصلاح الخطأ الأول: تمرير الطلب كاملاً بدلاً من name
         connection.requestMethod = request.httpMethod().toString()
         
         connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
@@ -22,7 +21,6 @@ class DownloaderImpl : Downloader() {
         connection.connectTimeout = 30000
         connection.readTimeout = 30000
 
-        // إصلاح الخطأ الثاني: التعامل مع الترويسات (Headers)
         val headers = request.headers()
         if (headers != null) {
             for ((key, value) in headers) {
@@ -40,19 +38,19 @@ class DownloaderImpl : Downloader() {
         val responseCode = connection.responseCode
         val inputStream = if (responseCode >= 400) connection.errorStream else connection.inputStream
         
-        // إصلاح الخطأ الثالث: التعامل مع ترويسات الاستجابة (Response Headers)
-        // إصلاح الخطأ الثالث: التعامل مع ترويسات الاستجابة (Response Headers)
-val responseHeaders = mutableMapOf<String, List<String>>()
-connection.headerFields.forEach { (key, values) ->
-    if (key != null && values != null) {
-        responseHeaders[key] = values.toList() // <--- هذا هو التعديل المهم
+        val responseHeaders = mutableMapOf<String, List<String>>()
+        connection.headerFields.forEach { (key, values) ->
+            if (key != null && values != null) {
+                responseHeaders[key] = values.toList()
+            }
+        }
+        
+        return Response(
+            responseCode,
+            connection.responseMessage,
+            inputStream?.bufferedReader()?.use { it.readText() } ?: "",
+            responseHeaders,
+            url.toString()
+        )
     }
 }
-
-return Response(
-    responseCode,
-    connection.responseMessage,
-    inputStream?.bufferedReader()?.use { it.readText() } ?: "",
-    responseHeaders, // <--- تمرير الخريطة التي تحتوي على List
-    url.toString()
-)

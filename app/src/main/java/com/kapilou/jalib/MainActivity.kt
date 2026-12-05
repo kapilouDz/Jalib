@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.ServiceList
@@ -59,7 +60,9 @@ fun JalibScreen(isDarkTheme: Boolean, onThemeToggle: () -> Unit) {
     var videoStreams by remember { mutableStateOf<List<String>>(emptyList()) }
     var audioStreams by remember { mutableStateOf<List<String>>(emptyList()) }
     
-    // دالة جلب الفيديو
+    // نستخدم rememberCoroutineScope لتشغيل الأكواد في الخلفية
+    val coroutineScope = rememberCoroutineScope()
+
     fun fetchVideoInfo() {
         if (url.isBlank()) return
         isLoading = true
@@ -67,16 +70,14 @@ fun JalibScreen(isDarkTheme: Boolean, onThemeToggle: () -> Unit) {
         videoStreams = emptyList()
         audioStreams = emptyList()
         
-        kotlinx.coroutines.MainScope().launch(Dispatchers.IO) {
+        coroutineScope.launch(Dispatchers.IO) {
             try {
-                // تهيئة المكتبة (مطلوب مرة واحدة)
                 NewPipe.init(DownloaderImpl())
-                
-                // التحقق من الرابط واستخراج البيانات
                 val info = StreamInfo.getInfo(ServiceList.YouTube, url)
                 
-                val vidStreams = info.videoStreams.map { "${it.quality} - ${it.format.name}" }
-                val audStreams = info.audioStreams.map { "${it.averageBitrate} kbps - ${it.format.name}" }
+                // استخراج روابط الفيديو والصوت
+                val vidStreams = info.videoStreams.map { "${it.quality} - ${it.format?.name ?: "Video"}" }
+                val audStreams = info.audioStreams.map { "${it.averageBitrate} kbps - ${it.format?.name ?: "Audio"}" }
                 
                 withContext(Dispatchers.Main) {
                     videoStreams = vidStreams
@@ -85,7 +86,7 @@ fun JalibScreen(isDarkTheme: Boolean, onThemeToggle: () -> Unit) {
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    errorMessage = "حدث خطأ: تأكد من صحة الرابط أو أنه مدعوم.\n${e.message}"
+                    errorMessage = "حدث خطأ: تأكد من صحة الرابط.\n${e.message}"
                     isLoading = false
                 }
             }

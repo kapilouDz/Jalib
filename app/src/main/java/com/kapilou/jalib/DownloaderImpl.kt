@@ -14,41 +14,45 @@ class DownloaderImpl : Downloader() {
         val url = URL(request.url())
         val connection = url.openConnection() as HttpsURLConnection
         
-        connection.requestMethod = request.httpMethod().toString()
+        // تعيين نوع الطلب (GET أو POST)
+        connection.requestMethod = request.httpMethod().name
         
+        // ترويسات المتصفح لتجنب الحظر
         connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
         connection.setRequestProperty("Accept-Language", "en-US,en;q=0.9")
         connection.connectTimeout = 30000
         connection.readTimeout = 30000
 
-        val headers = request.headers()
-        if (headers != null) {
-            for ((key, value) in headers) {
-                if (key != null && value != null) {
-                    connection.setRequestProperty(key, value.joinToString(","))
-                }
+        // إضافة ترويسات الطلب
+        request.headers()?.forEach { (key, value) ->
+            if (key != null && value != null) {
+                connection.setRequestProperty(key, value.joinToString(","))
             }
         }
 
+        // إرسال البيانات (إن وجدت)
         if (request.dataToSend() != null) {
             connection.doOutput = true
             connection.outputStream.write(request.dataToSend())
         }
 
+        // قراءة الاستجابة
         val responseCode = connection.responseCode
         val inputStream = if (responseCode >= 400) connection.errorStream else connection.inputStream
+        val responseBody = inputStream?.bufferedReader()?.use { it.readText() } ?: ""
         
+        // تجهيز ترويسات الاستجابة بالشكل الذي تطلبه المكتبة بالضبط
         val responseHeaders = mutableMapOf<String, List<String>>()
         connection.headerFields.forEach { (key, values) ->
-            if (key != null && values != null) {
-                responseHeaders[key] = values.toList()
+            if (key != null) {
+                responseHeaders[key] = values ?: emptyList()
             }
         }
-        
+
         return Response(
             responseCode,
             connection.responseMessage,
-            inputStream?.bufferedReader()?.use { it.readText() } ?: "",
+            responseBody,
             responseHeaders,
             url.toString()
         )

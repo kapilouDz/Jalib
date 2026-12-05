@@ -41,19 +41,18 @@ class DownloaderImpl : Downloader() {
         val inputStream = if (responseCode >= 400) connection.errorStream else connection.inputStream
         
         // إصلاح الخطأ الثالث: التعامل مع ترويسات الاستجابة (Response Headers)
-        val responseHeaders = mutableMapOf<String, List<String>>()
-        connection.headerFields.forEach { (key, values) ->
-            if (key != null && values != null) {
-                responseHeaders[key] = values
-            }
-        }
-        
-        return Response(
-            responseCode,
-            connection.responseMessage,
-            inputStream?.bufferedReader()?.use { it.readText() } ?: "",
-            responseHeaders,
-            url.toString()
-        )
+        // إصلاح الخطأ الثالث: التعامل مع ترويسات الاستجابة (Response Headers)
+val responseHeaders = mutableMapOf<String, List<String>>()
+connection.headerFields.forEach { (key, values) ->
+    if (key != null && values != null) {
+        responseHeaders[key] = values.toList() // <--- هذا هو التعديل المهم
     }
 }
+
+return Response(
+    responseCode,
+    connection.responseMessage,
+    inputStream?.bufferedReader()?.use { it.readText() } ?: "",
+    responseHeaders, // <--- تمرير الخريطة التي تحتوي على List
+    url.toString()
+)

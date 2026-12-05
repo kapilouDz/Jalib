@@ -6,7 +6,6 @@ import org.schabi.newpipe.extractor.downloader.Response
 import org.schabi.newpipe.extractor.exceptions.ReCaptchaException
 import java.io.IOException
 import java.net.URL
-import java.util.concurrent.TimeUnit
 import javax.net.ssl.HttpsURLConnection
 
 class DownloaderImpl : Downloader() {
@@ -15,7 +14,7 @@ class DownloaderImpl : Downloader() {
         val url = URL(request.url())
         val connection = url.openConnection() as HttpsURLConnection
         
-        connection.setRequestMethod(request.httpMethod().name)
+        connection.requestMethod = request.httpMethod().name
         connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
         connection.setRequestProperty("Accept-Language", "en-US,en;q=0.9")
         connection.connectTimeout = 30000
@@ -37,7 +36,7 @@ class DownloaderImpl : Downloader() {
             responseCode,
             connection.responseMessage,
             inputStream?.bufferedReader()?.use { it.readText() } ?: "",
-            connection.headerFields.mapValues { it.value.joinToString(",") },
+            connection.headerFields.filterKeys { it != null }.mapValues { it.value.joinToString(",") },
             url.toString()
         )
     }

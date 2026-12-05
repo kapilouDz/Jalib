@@ -22,7 +22,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            var isDarkTheme by remember { mutableStateOf(isSystemInDarkTheme()) }
+            val systemDarkTheme = isSystemInDarkTheme()
+var isDarkTheme by remember { mutableStateOf(systemDarkTheme) }
             MaterialTheme(
                 colorScheme = if (isDarkTheme) darkColorScheme() else lightColorScheme()
             ) {
